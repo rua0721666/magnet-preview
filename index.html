@@ -1,0 +1,331 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁力预览 · 先看样图</title>
+<style>
+:root{color-scheme:dark;--accent:#75efd1;--dim:#adbbcf;--line:#304159}
+*{box-sizing:border-box}body{width:min(1040px,93%);margin:5vh auto;background:#0c121d;color:#eef4fa;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}h1{font-size:26px;margin:0}h2{font-size:18px;margin:0}p{margin:8px 0;color:var(--dim)}b,a{color:var(--accent)}small{color:var(--dim);font-size:13px}section,header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}article{background:#131d2b;border:1px solid #28364b;border-radius:18px;padding:20px;margin:14px 0}button,input,select,.btn{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 15px;background:#1d2a3e;color:#eef4fa;min-width:0}input[type=text],select{background:#0e1726;flex:1}input[type=checkbox]{accent-color:var(--accent);margin-right:6px}#url{min-width:min(350px,100%)}button,.btn{cursor:pointer;text-decoration:none}button:hover,.btn:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}#still{background:var(--accent);color:#062d26;font-weight:700}#caption,#stat{margin-left:auto}#caption{color:var(--accent)}.mini{font-size:13px;padding:5px 12px}#samples,#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}#samples:not(:empty),#gallery:not(:empty){margin:14px 0}#samples button,#gallery button{padding:4px;text-align:left;position:relative;overflow:hidden}#samples img,#gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#090d15;border-radius:7px}#samples span{position:absolute;bottom:9px;right:9px;padding:1px 7px;background:#000b;border-radius:6px;font-size:12px}#details{min-height:32px;overflow-wrap:anywhere}video{width:100%;max-height:65vh;margin:14px 0;background:black}dialog{background:#101521;border:1px solid #435571;color:white;max-width:94vw;border-radius:14px}dialog::backdrop{background:#03050aeb}#large{display:block;max-width:88vw;max-height:78vh;margin-bottom:12px}#label{flex:1}#actions{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}#code{max-width:190px}#shots{overflow:auto}#shots canvas{display:block}#clearPic{margin-left:auto}#sourceOptions{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer}#sourceOptions label{display:block;margin-top:8px}#active{color:#ffc576}#mainmsg{font-weight:500}#meta{color:var(--dim)}
+</style>
+<header><h1><b>▦</b> 磁力预览 <small>3.1</small></h1><small id="health">正在检查本地服务</small></header>
+<article>
+<form id="finder"><section><input type="text" id="url" aria-label="磁力链接" autocomplete="off" placeholder="粘贴磁力链接或 40 位哈希"><button id="still" type="submit">本地预览</button><button type="button" id="search">在线查截图</button></section>
+<p><small>在线查截图只把资源哈希发给 <a href="https://whatslink.info/" target="_blank" rel="noreferrer">WhatsLink</a>，从 whatslink.link 读取现有截图，两个站点会看到 IP。<a href="https://okmiku.com/t/seed-preview" target="_blank" rel="noreferrer">MikuTools 中文入口</a> 使用相同索引。</small></p>
+<section><button class="mini" type="button" id="catalog" hidden>查看同编号样图</button></section>
+<details id="sourceOptions"><summary>图片来源与联网选项 · 默认仅使用本机样图</summary>
+<label><input id="online" type="checkbox">按作品编号向 pics.dmm.co.jp 查询样图。图片站会看到 IP 和编号，图片缓存在本机。</label>
+<label><input id="discover" type="checkbox">无编号时向 DHT 和公共 Tracker 只查文件名，最多 4 秒。节点可见 IP 和哈希。</label>
+<section style="margin-top:12px"><input id="code" type="text" placeholder="可选作品编号" aria-label="作品编号"><small>填写后优先用此编号匹配样图</small></section>
+</details></form>
+</article>
+<article><section><h2>图片预览</h2><small id="caption" role="status">预览不下载视频</small></section>
+<p id="details" aria-live="polite">粘贴链接后点击「本地预览」。已有样图直接显示，最多等待 9 秒。</p>
+<div id="samples"></div>
+<section><small id="meta"></small><button class="mini" hidden id="clearPic">清除此组缓存</button></section>
+<section id="actions"><button id="download" disabled>交给下载器</button><button id="copy">复制链接</button><small id="copymsg"></small></section>
+</article>
+<details id="more"><summary>可选 · 连接 BT 播放（会下载视频分片）</summary>
+<article><p>点击播放后会连接节点、缓存视频并可能上传分片。仅播放有权访问的资源。</p>
+<section><button id="go">连接并播放</button><button id="stop">停止并清理分片</button><label><input type="checkbox" id="public">使用公共 Tracker</label></section>
+<p id="active"></p><section><select id="files" disabled><option>等待视频列表</option></select></section>
+<video hidden controls playsinline muted></video>
+<section><b id="msg" role="status">未启动播放</b><small id="stat"></small></section>
+<section><p id="frameCaption">播放时可额外提取已下载分片的实际画面</p><button class="mini" disabled id="refresh">提取画面</button></section>
+<div id="gallery"></div><section id="shots"></section>
+<p>仅关闭网页不会停止播放任务。请点击「停止并清理分片」。</p></article></details>
+<p id="warning"></p>
+<dialog id="zoom"><img id="large" alt="放大预览"><section><span id="label"></span><button id="jump">从这里播放</button><button onclick="this.closest('dialog').close()">关闭</button></section></dialog>
+<script>
+const $=id=>document.getElementById(id),v=document.querySelector('video'),list=$('files'),say=x=>$('msg').textContent=x
+if(location.protocol==='file:'){
+ document.body.innerHTML=`<main style="margin:15vh auto;max-width:630px"><b>磁力预览 · 启动向导</b><h1>请先双击「start.cmd」</h1><p>回到刚才的文件夹，双击启动程序，保持命令窗口打开。浏览器会自动打开可操作的播放器。</p><p>当前是磁盘文件，无法直接获取视频。播放器地址应为 <b>127.0.0.1:18647</b>。</p><button id="open">检查服务并进入播放器</button><p id="hint" role="status"></p></main>`
+ function check(){
+  const probe=new Image()
+  $('hint').textContent='正在检查本地服务…'
+  probe.onload=()=>location.replace('http://127.0.0.1:18647/'+location.hash)
+  probe.onerror=()=>$('hint').textContent='未检测到服务。请双击启动程序，或使用它自动打开的网页。'
+  probe.src='http://127.0.0.1:18647/ready.gif?'+Date.now()
+ }
+ $('open').onclick=check
+ check()
+}else{
+let began=0,gen=0,thumbTimer
+function clearGallery(){
+ gen++;clearTimeout(thumbTimer);$('gallery').replaceChildren();$('zoom').close()
+ $('large').removeAttribute('src');$('refresh').disabled=true;$('frameCaption').textContent='等待视频分片'
+}
+async function pictures(g,refresh=false){
+ clearTimeout(thumbTimer)
+ try{
+ const d=await api('preview',{i:Number(list.value),refresh})
+ if(g!==gen)return
+ $('frameCaption').textContent=d.note
+ if(d.frames.length){
+ $('gallery').replaceChildren()
+ for(const f of d.frames){
+ const b=document.createElement('button'),img=new Image(),title=f.time===null?'分片 '+f.piece:new Date(f.time*1000).toISOString().slice(11,19)
+ img.src='data:image/jpeg;base64,'+f.img;img.alt=title;b.append(img,title)
+ b.onclick=()=>{
+ $('large').src=img.src;$('label').textContent=title;$('zoom').showModal()
+ $('jump').hidden=f.time===null
+ $('jump').onclick=()=>{$('zoom').close();play(f.time)}
+ }
+ $('gallery').append(b)
+ }
+ }
+ if(d.frames.length>=6)return
+ }catch(e){if(g!==gen)return;$('frameCaption').textContent='等待解码 · '+e.message}
+ thumbTimer=setTimeout(()=>pictures(g),6000)
+}
+$('refresh').onclick=()=>pictures(gen,true)
+
+let uid='',timer,last=-100,seq=0
+try{$('url').value=decodeURIComponent(location.hash.slice(1))}catch{}
+history.replaceState(history.state,'','/')
+async function api(path,params={}){
+ const r=await fetch('/'+path,{method:'POST',signal:AbortSignal.timeout(10000),headers:{'X-Key':'__KEY__'},body:JSON.stringify({uid,...params})})
+ const d=await r.json()
+ if(d.error)throw Error(d.error)
+ return d
+}
+function reset(){
+ clearGallery();clearTimeout(timer);seq++;v.pause();v.removeAttribute('src');v.load()
+ list.disabled=true;list.replaceChildren(new Option('等待视频列表'))
+ $('shots').replaceChildren();$('stat').textContent='';last=-100
+}
+async function play(at=0){
+ clearGallery();v.pause();v.removeAttribute("src");v.load();v.hidden=false
+ const i=Number(list.value),id=uid
+ try{
+ await api('select',{i})
+ if(id!==uid||i!==Number(list.value))return
+ $('shots').replaceChildren();last=-100
+ $('refresh').disabled=false;pictures(gen)
+ v.onloadedmetadata=()=>{if(at>0)v.currentTime=at}
+ v.src='/video/'+uid+'/'+i
+ say('等待视频分片…')
+ v.play().catch(e=>{if(e.name==='NotAllowedError')say('请点击视频播放按钮')})
+ }catch(e){say(e.message)}
+}
+list.onchange=()=>play()
+async function poll(n){
+ try{
+ const s=await api('status')
+ if(n!==seq)return
+ $('stat').textContent=Math.round(s.received/1024)+' KB 已接收 · '+s.known+' 个候选 · '+s.peers+' 个已连接节点 · '+(s.speed/1024).toFixed(1)+' KB/s'
+ const elapsed=Math.floor((Date.now()-began)/1000)
+ if(!s.ready)say(elapsed<30?'查找资源中 · '+elapsed+' 秒':s.peers?'已连接节点，等待文件列表':s.known?'正在连接候选节点':s.dht?'尚未找到提供此资源的节点 · '+elapsed+' 秒':'DHT 尚未连接，请检查网络或 UDP 限制')
+ if(s.ready&&!list.disabled&&v.readyState<2){
+  if(s.sources===0)say('当前节点未提供视频首片，正在等待其他节点…')
+  else if(s.sources>0)say((s.started?'已收到部分首片 · ':'等待节点发送首片 · ')+s.sources+' 个来源')
+  else say('首片已就绪，正在等待视频索引和后续分片…')
+ }
+ if(s.ready&&list.disabled){
+ if(!s.files.length)return say('未找到视频，请停止任务')
+ list.replaceChildren(...s.files.map(f=>new Option(f.name+' · '+(f.size/1048576).toFixed(1)+' MB',f.i)))
+ list.disabled=false;play()
+ }
+ timer=setTimeout(()=>poll(n),1200)
+ }catch(e){if(n===seq)say(e.message)}
+}
+$('go').onclick=()=>begin()
+let activeURI=''
+async function begin(){
+ const uri=$('url').value.trim()
+ if(!/^magnet:\?/i.test(uri))return say('请粘贴磁力链接')
+ if(uid&&!list.disabled&&activeURI===uri){play();return}
+ $('frameCaption').textContent='正在提交链接…';$('go').disabled=true
+ try{
+ const d=await api('start',{intent:'stream',uri,public:$('public').checked})
+ $('warning').textContent='播放已启动，会下载视频分片。';reset();$('frameCaption').textContent='已提交，正在查找视频列表…';activeURI=uri;v.hidden=false;began=Date.now();uid=d.uid;localStorage.task=uid;say('正在查找资源…');poll(seq)
+ }catch(e){$('frameCaption').textContent='提交失败，请检查链接和服务';say(e.message)}finally{$('go').disabled=false}
+}
+$('stop').onclick=async()=>{
+ uid=uid||localStorage.task
+ if(!uid)return say('没有任务')
+ reset()
+ try{await api('stop');say('已停止，已请求删除缓存')}catch(e){say(e.message)}
+ uid='';$('warning').textContent=''
+}
+v.onplaying=()=>say('播放中 · 可在播放器内开启声音')
+v.onwaiting=()=>say('等待分片…')
+v.onerror=()=>say('无法播放，可能缺少分片或浏览器不支持此编码')
+v.ontimeupdate=()=>{
+ const t=v.currentTime
+ if(v.readyState<2||Math.abs(t-last)<12)return
+ last=t
+ const c=document.createElement('canvas'),b=document.createElement('button')
+ c.width=128;c.height=72;c.getContext('2d').drawImage(v,0,0,128,72)
+ b.append(c,Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'))
+ b.onclick=()=>{v.currentTime=t}
+ const shots=$('shots');shots.prepend(b);if(shots.children.length>12)shots.lastChild.remove()
+}
+let byHash=false
+$('catalog').onclick=()=>quick('catalog')
+$('search').onclick=()=>quick('web')
+let current=null,found='',lastInput=''
+const field=$('url')
+const report=(text,note)=>{$('caption').textContent=text;$('details').textContent=note}
+function wipe(){
+ byHash=false;$('catalog').hidden=true
+ if(current){current.abort();current=null}
+ $('samples').replaceChildren();$('zoom').close();$('large').removeAttribute('src')
+ $('clearPic').hidden=true;$('meta').textContent='';$('download').disabled=true
+ $('copymsg').textContent='';found='';lastInput=''
+}
+function changed(){wipe();report('预览不下载视频','点击「本地预览」查看当前链接对应的样图。')}
+function updateLabel(){$('still').textContent=$('online').checked||$('discover').checked?'按编号预览':'本地预览'}
+$('online').onchange=updateLabel
+$('discover').onchange=updateLabel
+field.oninput=()=>{$('code').value='';changed()}
+$('code').oninput=changed
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(field.value.trim());$('copymsg').textContent='已复制'}
+ catch{field.select();$('copymsg').textContent='请按 Ctrl+C 复制'}
+}
+$('download').onclick=()=>{
+ if(!lastInput||lastInput!==field.value.trim()||!/^magnet:\?/i.test(lastInput))return
+ $('copymsg').textContent='浏览器将请求打开磁力下载器。如未安装，请复制链接。'
+ location.href=lastInput
+}
+$('clearPic').onclick=async()=>{
+ if(byHash){
+  const uri=lastInput
+  wipe()
+  try{await api('indexed',{uri,action:'clear'});report('已清除','本机已移除这条哈希的截图缓存。')}
+  catch{report('未能清除','请检查本地服务。')}
+  return
+ }
+ if(!found)return
+ const id=found
+ wipe()
+ try{await api('clear-images',{code:id});report('缓存已清除','已移除该编号的本机样图。')}
+ catch{report('未能清除','请检查本地服务是否启动。')}
+}
+$('finder').onsubmit=e=>{e.preventDefault();quick()}
+async function quick(mode='local'){
+ wipe()
+ if(/^(?:[0-9a-f]{40}|[a-z2-7]{32})$/i.test(field.value.trim()))field.value='magnet:?xt=urn:btih:'+field.value.trim()
+ const uri=field.value.trim(),manual=$('code').value.trim().toUpperCase(),online=$('online').checked
+ if(!/^magnet:\?/i.test(uri)){report('链接无效','请粘贴完整的 magnet 链接。');return}
+ if(mode!=='web'&&manual&&!/^[A-Z]{2,10}-\d{2,5}$/.test(manual)){report('编号格式有误','编号格式示例 ABC-123。也可以留空自动匹配。');return}
+ const job=current=new AbortController(),start=performance.now(),seen=new Set()
+ const elapsed=()=>((performance.now()-start)/1000).toFixed(2)+' 秒'
+ let first='',localCount=0,failures=0
+ function finish(){
+  if(current!==job)return
+  job.abort()
+  if(byHash){report('查询已到 9 秒上限','未能及时显示截图。可重新点「本地预览」检查已收到的缓存。');return}
+  if(seen.size){
+   report(seen.size+' 张样图 · 首张 '+first,found+' · 图片来自 pics.dmm.co.jp，按作品编号匹配，未核对该文件的剪辑版本。')
+   $('meta').textContent=localCount+' 张来自本机缓存 · 点击图片放大'
+  }else if(found&&!online){
+   $('sourceOptions').open=true
+   report('本机暂无图片',found+' · 可勾选「按作品编号」联网查图后重试。未下载视频。')
+  }else report('未取得样图',found?found+' · '+(failures?'图片站连接超时或不可用。':'图库未返回有效图片。')+'未下载视频。':'本次未能在时限内确定作品编号。未下载视频。')
+ }
+ const end=setTimeout(finish,9000)
+ const ask=async(path,body)=>{
+  const r=await fetch('/'+path,{method:'POST',signal:job.signal,headers:{'X-Key':'__KEY__','Content-Type':'application/json'},body:JSON.stringify(body)})
+  const d=await r.json()
+  if(job.signal.aborted)throw new Error('已取消')
+  if(!r.ok||d.error)throw new Error(d.error||'请重启本地服务')
+  return d
+ }
+ try{
+  report('查询中','正在检查本机编号记录…')
+  let info=await ask('lookup',{uri})
+  lastInput=uri;$('download').disabled=false
+  history.replaceState({uri},'','/')
+  if(mode==='web'||(!manual&&mode!=='catalog')){
+   byHash=true
+   report('正在查截图',mode==='web'?'正在向 WhatsLink 查询该哈希的截图索引…':'检查本机截图缓存…')
+   $('catalog').hidden=!info.code
+   const data=await ask('indexed',{uri,online:mode==='web'})
+   if(data.frames.length){
+    let firstIndex=''
+    await Promise.all(data.frames.map(async f=>{
+     const img=new Image();img.alt='WhatsLink 截图 '+f.n;img.src=f.src
+     try{await img.decode()}catch{return}
+     if(job.signal.aborted||seen.has(f.src))return
+     seen.add(f.src)
+     const btn=document.createElement('button'),badge=document.createElement('span')
+     btn.style.order=f.n;badge.textContent=String(f.n).padStart(2,'0')
+     btn.append(img,badge)
+     btn.onclick=()=>{$('jump').hidden=true;$('large').src=img.src;$('label').textContent=img.alt;$('zoom').showModal()}
+     $('samples').append(btn);$('clearPic').hidden=false
+     if(!firstIndex)firstIndex=elapsed()
+     report(seen.size+' 张截图 · 首张 '+firstIndex,'WhatsLink 按资源哈希返回的截图，点击图片放大。')
+    }))
+    if(job.signal.aborted)return
+    $('meta').textContent=(data.local?'本机缓存':'在线查询')+' · 来源 WhatsLink'
+    if(!seen.size)report('图片不能解码','可以尝试编号样图或打开 WhatsLink。')
+    return
+   }
+   if(mode==='web'){
+    report(data.count?'找到 '+data.count+' 条截图记录':'暂无截图',data.count?'图片未及时加载，可再查本地缓存。':'WhatsLink 未返回这条哈希的截图。换用相同索引的网站也可能没有图片。')
+    return
+   }
+   byHash=false;$('catalog').hidden=true
+  }
+  if(manual)info={code:manual,origin:'自填编号'}
+  if(!info.code&&$('discover').checked){
+   report('只查元数据','查询主文件名中，不请求视频分片…')
+   info=await ask('metadata',{uri,discover:true})
+  }
+  if(!info.code){
+   $('sourceOptions').open=true
+   report('未匹配编号，可点「在线查截图」',$('discover').checked?'4 秒内未匹配到作品编号。可填写编号重试。':'这个链接没有可识别的名称。可勾选「只查文件名」，或手动填写作品编号。')
+   return
+  }
+  const code=found=info.code
+  report('正在读取样图',code+' · '+info.origin)
+  await Promise.all([1,2,3,4,5,6].map(async n=>{
+   try{
+    const d=await ask('picture',{code,n,online})
+    if(!d.img||seen.has(d.img))return
+    const img=new Image()
+    img.alt=code+' 样图 '+n
+    img.src='data:image/jpeg;base64,'+d.img
+    await img.decode()
+    if(job.signal.aborted||seen.has(d.img)||img.naturalWidth<120||img.naturalHeight<70)return
+    seen.add(d.img)
+    if(d.cached)localCount++
+    const btn=document.createElement('button'),badge=document.createElement('span')
+    badge.textContent=String(n).padStart(2,'0')
+    btn.style.order=n;btn.append(img,badge)
+    btn.onclick=()=>{
+     $('jump').hidden=true;$('large').src=img.src
+     $('label').textContent=img.alt+' · 编号匹配';$('zoom').showModal()
+    }
+    $('samples').append(btn)
+    $('clearPic').hidden=false
+    if(!first)first=elapsed()
+    report(seen.size+' 张样图 · 首张 '+first,code+' · 按作品编号匹配的图库样图，点击放大。')
+   }catch{failures++}
+  }))
+  if(!job.signal.aborted)finish()
+ }catch(e){if(!job.signal.aborted)report('查询失败',e.message+'。请检查网络或本地服务。')}
+ finally{clearTimeout(end)}
+}
+async function boot(){
+ try{
+  const health=await api('health')
+  if(health.version!==3){$('health').textContent='请关闭旧窗口并重新运行「start.cmd」';return}
+  $('health').textContent='● 本地服务已就绪'
+  if(health.active)$('warning').textContent='另一个播放任务正在传输。可在播放栏停止该任务。'
+  if(!field.value.trim()&&history.state?.uri)field.value=history.state.uri
+  if(field.value.trim())quick()
+ }catch{$('health').textContent='本地服务未连接，请重新启动'}
+}
+window.addEventListener('hashchange',()=>{
+ if(!location.hash)return
+ try{
+  const value=decodeURIComponent(location.hash.slice(1))
+  history.replaceState(null,'','/')
+  if(/^magnet:\?/i.test(value)){
+   $('code').value='';field.value=value;quick()
+  }
+ }catch{}
+})
+boot()
+
+}
+</script></html>

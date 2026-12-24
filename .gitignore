@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+cache/
+indexed-stills/
+stills-cache/
+catalog.json
+catalog.tmp
+lib/
+runtime/
+*.torrent
+*.log
+.env*
+*.tmp
+*.zip

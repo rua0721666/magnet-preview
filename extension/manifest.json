@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "磁力预览 3",
+  "version": "3.1.0",
+  "permissions": [
+    "contextMenus"
+  ],
+  "action": {
+    "default_title": "快速预览 · 查看样图"
+  },
+  "background": {
+    "service_worker": "menu.js"
+  }
+}
